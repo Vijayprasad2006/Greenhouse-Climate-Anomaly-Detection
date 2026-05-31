@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Greenhouse IoT Climate Anomaly Detection Dashboard</title>
+    <!-- Modern Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <div class="logo-icon">🌿</div>
+                <div class="logo-text">
+                    <h2>BioDome-IoT</h2>
+                    <span>Greenhouse Climate</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-btn active" id="tab-overview" onclick="switchTab('overview')">
+                    <span class="btn-icon">📊</span> System Overview
+                </button>
+                <button class="nav-btn" id="tab-models" onclick="switchTab('models')">
+                    <span class="btn-icon">🧠</span> Model Analysis
+                </button>
+                <button class="nav-btn" id="tab-logs" onclick="switchTab('logs')">
+                    <span class="btn-icon">📋</span> Anomaly Logs
+                </button>
+                <button class="nav-btn" id="tab-about" onclick="switchTab('about')">
+                    <span class="btn-icon">🎓</span> Project Guide
+                </button>
+            </nav>
+            
+            <div class="system-status">
+                <div class="status-indicator online"></div>
+                <div class="status-text">
+                    <p class="status-title">System Status</p>
+                    <p class="status-desc">All Nodes Connected</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-title">
+                    <h1>Greenhouse Climate Anomaly Detection</h1>
+                    <p class="subtitle">Comparing Isolation Forest (ML) against Residual EWMA Control Chart (SPC)</p>
+                </div>
+                
+                <div class="time-selector">
+                    <label for="time-range">Time Range:</label>
+                    <select id="time-range" onchange="handleTimeRangeChange()">
+                        <option value="all">Full 30 Days</option>
+                        <option value="week1">Week 1 (Days 1-7)</option>
+                        <option value="week2">Week 2 (Days 8-14)</option>
+                        <option value="week3">Week 3 (Days 15-21)</option>
+                        <option value="week4">Week 4 (Days 22-30)</option>
+                        <option value="anomalies">Zoom on Anomalies</option>
+                    </select>
+                </div>
+            </header>
+
+            <!-- TAB 1: OVERVIEW -->
+            <section id="content-overview" class="tab-content active">
+                <!-- Metrics Comparison Row -->
+                <div class="kpi-grid">
+                    <!-- Isolation Forest Card -->
+                    <div class="kpi-card model-iforest">
+                        <div class="card-header">
+                            <h3>Isolation Forest (ML)</h3>
+                            <span class="badge model-badge-ml">Smart AI Guard</span>
+                        </div>
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-label">Overall Accuracy (F1)</span>
+                                <span class="metric-value text-cyan" id="if-f1">-</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">False Alarm Rate</span>
+                                <span class="metric-value text-cyan" id="if-fpr">-</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Caught Emergencies</span>
+                                <span class="metric-value text-cyan" id="if-tpr">-</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Reaction Speed</span>
+                                <span class="metric-value text-cyan" id="if-latency">-</span>
+                            </div>
+                        </div>
+                        <div class="confusion-mini">
+                            <span>True Hits: <strong id="if-tp">-</strong></span>
+                            <span>False Alarms: <strong id="if-fp">-</strong></span>
+                            <span>Missed Failures: <strong id="if-fn">-</strong></span>
+                            <span>Normal Days Ignored: <strong id="if-tn">-</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- EWMA Card -->
+                    <div class="kpi-card model-ewma">
+                        <div class="card-header">
+                            <h3>EWMA Control Chart (Stats)</h3>
+                            <span class="badge badge-spc">Traditional Guard</span>
+                        </div>
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-label">Overall Accuracy (F1)</span>
+                                <span class="metric-value text-magenta" id="ewma-f1">-</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">False Alarm Rate</span>
+                                <span class="metric-value text-magenta" id="ewma-fpr">-</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Caught Emergencies</span>
+                                <span class="metric-value text-magenta" id="ewma-tpr">-</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Reaction Speed</span>
+                                <span class="metric-value text-magenta" id="ewma-latency">-</span>
+                            </div>
+                        </div>
+                        <div class="confusion-mini">
+                            <span>True Hits: <strong id="ewma-tp">-</strong></span>
+                            <span>False Alarms: <strong id="ewma-fp">-</strong></span>
+                            <span>Missed Failures: <strong id="ewma-fn">-</strong></span>
+                            <span>Normal Days Ignored: <strong id="ewma-tn">-</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Parameters Control Panel -->
+                <div class="glass-panel control-panel">
+                    <div class="panel-title">
+                        <h3>🔧 Dynamic Interactive Threshold Adjustment</h3>
+                        <p>Move the sliders below to see the accuracy metrics and chart lines update instantly in real-time!</p>
+                    </div>
+                    
+                    <div class="controls-grid">
+                        <div class="control-box">
+                            <div class="slider-header">
+                                <label for="slider-contamination">AI Alarm Sensitivity: <span id="val-contamination">4.0</span>%</label>
+                            </div>
+                            <input type="range" id="slider-contamination" min="0.5" max="15.0" step="0.5" value="4.0" oninput="updateIforestContamination(this.value)">
+                            <p class="slider-desc">Sets how many total emergencies the AI expects to see. Higher values make it flag more points.</p>
+                        </div>
+                        
+                        <div class="control-box">
+                            <div class="slider-header">
+                                <label for="slider-ewma-l">Stats Alarm Sensitivity: <span id="val-ewma-l">3.20</span>σ</label>
+                            </div>
+                            <input type="range" id="slider-ewma-l" min="1.5" max="6.0" step="0.1" value="3.2" oninput="updateEwmaL(this.value)">
+                            <p class="slider-desc">Higher values make the stats model less paranoid (fewer false alarms, but slower reaction time).</p>
+                        </div>
+
+                        <div class="control-box">
+                            <div class="slider-header">
+                                <label for="slider-ewma-lambda">Stats Reaction Speed (Lambda): <span id="val-ewma-lambda">0.15</span></label>
+                            </div>
+                            <input type="range" id="slider-ewma-lambda" min="0.02" max="0.50" step="0.01" value="0.15" oninput="updateEwmaLambda(this.value)">
+                            <p class="slider-desc">Weight given to new readings. Smaller values ignore small spikes but catch slow temperature leaks better.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Time-series Chart Panel -->
+                <div class="glass-panel chart-panel">
+                    <div class="chart-header">
+                        <div class="chart-selector">
+                            <button class="chart-tab active" id="chart-btn-temp" onclick="setChartMetric('temperature')">Temperature (°C)</button>
+                            <button class="chart-tab" id="chart-btn-humid" onclick="setChartMetric('humidity')">Humidity (%)</button>
+                            <button class="chart-tab" id="chart-btn-other" onclick="setChartMetric('auxiliary')">Light & Soil Moisture</button>
+                        </div>
+                        
+                        <div class="chart-legend-toggles">
+                            <label class="checkbox-container text-orange">
+                                <input type="checkbox" id="show-gt" checked onchange="toggleOverlay()">
+                                <span class="checkmark"></span> Ground Truth Anomalies
+                            </label>
+                            <label class="checkbox-container text-cyan">
+                                <input type="checkbox" id="show-if" checked onchange="toggleOverlay()">
+                                <span class="checkmark"></span> Isolation Forest Flag
+                            </label>
+                            <label class="checkbox-container text-magenta">
+                                <input type="checkbox" id="show-ewma" checked onchange="toggleOverlay()">
+                                <span class="checkmark"></span> EWMA Baseline Flag
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="climateChart"></canvas>
+                    </div>
+                    
+                    <div class="chart-footer-info">
+                        <p>💡 <em>Tip: Use the dropdown in the top right to zoom into specific weeks or view anomaly event hotspots.</em></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: MODEL ANALYSIS -->
+            <section id="content-models" class="tab-content">
+                <div class="analysis-grid">
+                    <!-- Left: Control Chart Deep Dive -->
+                    <div class="glass-panel">
+                        <div class="panel-header-with-badge">
+                            <h3>EWMA Residual Control Chart Visualizer</h3>
+                            <span class="badge badge-spc">SPC Method</span>
+                        </div>
+                        <p class="panel-desc">We compute diurnal normal curves (baseline) from Day 1-5, calculate residuals, and track their moving average. Flags are raised when the EWMA residual violates dynamic control limits.</p>
+                        
+                        <div class="chart-header">
+                            <div class="chart-selector">
+                                <button class="chart-tab-sub active" id="ewma-sub-temp" onclick="setEwmaSubChart('temperature')">Temp Residuals</button>
+                                <button class="chart-tab-sub" id="ewma-sub-humid" onclick="setEwmaSubChart('humidity')">Humidity Residuals</button>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-container-sub">
+                            <canvas id="ewmaControlChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Right: Isolation Forest Decision Boundary Info -->
+                    <div class="glass-panel">
+                        <div class="panel-header-with-badge">
+                            <h3>Isolation Forest Anomaly Scores</h3>
+                            <span class="badge model-badge-ml">ML Method</span>
+                        </div>
+                        <p class="panel-desc">The model isolates data points by randomly partitioning features. Spikes and contextual deviations require fewer splits and get higher anomaly scores (close to 1.0).</p>
+                        
+                        <div class="score-distribution-container">
+                            <div class="chart-container-sub">
+                                <canvas id="scoreDistChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="feature-importance-box">
+                            <h4>Engineered Features Used by Isolation Forest:</h4>
+                            <ul>
+                                <li><strong>Temperature & Humidity</strong>: Primary physical climate inputs.</li>
+                                <li><strong>Light & Soil Moisture</strong>: Contextual greenhouse variables.</li>
+                                <li><strong>Diurnal Sin/Cos (Time-of-day)</strong>: Allows the forest to isolate values that are normal during the day but anomalous at night (e.g. heating stuck at 2 AM).</li>
+                                <li><strong>1-Hour Lag Deltas</strong>: Allows isolating rapid temp/humidity shifts (ventilation failures or sudden spikes).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: ANOMALY LOGS -->
+            <section id="content-logs" class="tab-content">
+                <div class="glass-panel logs-panel">
+                    <div class="panel-title">
+                        <h3>📋 Detailed Anomaly Event Log & Comparison</h3>
+                        <p>Detailed performance breakdown for the 7 injected anomaly events across the 30-day monitoring window.</p>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="anomaly-table">
+                            <thead>
+                                <tr>
+                                    <th>Event ID</th>
+                                    <th>Anomaly Type</th>
+                                    <th>Trigger Timestamp</th>
+                                    <th>Duration</th>
+                                    <th>Isolation Forest (ML)</th>
+                                    <th>IF Latency</th>
+                                    <th>EWMA Chart (SPC)</th>
+                                    <th>EWMA Latency</th>
+                                    <th>Detection Summary</th>
+                                </tr>
+                            </thead>
+                            <tbody id="anomaly-log-tbody">
+                                <!-- Populated dynamically by JS -->
+                            </tbody>
+                        </table>
+                </div>
+            </section>
+
+            <!-- TAB 4: PROJECT GUIDE / ABOUT -->
+            <section id="content-about" class="tab-content">
+                <div class="glass-panel about-panel">
+                    <div class="panel-title" style="margin-bottom: 1.5rem;">
+                        <h2 style="font-size: 1.75rem; font-weight: 800; background: linear-gradient(135deg, #fff, var(--color-cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">🎓 Project Explanation & Presentation Guide</h2>
+                        <p style="color: var(--color-text-muted); margin-top: 0.25rem;">Show this tab to your ML professor during evaluations for maximum grading impact!</p>
+                    </div>
+
+                    <!-- Problem & Solution ELI5 Card -->
+                    <div class="problem-solution-container" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+                        <div class="glass-panel" style="margin-bottom: 0; border-color: rgba(239, 68, 68, 0.25); background: rgba(239, 68, 68, 0.02); padding: 1.25rem;">
+                            <h3 style="color: var(--color-red); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; font-size: 1.05rem; font-weight: 700;">🔴 Problem Statement</h3>
+                            <p style="font-size: 0.85rem; line-height: 1.45; color: var(--color-text-muted);">
+                                Greenhouses must keep temperature and humidity perfect. If heating breaks, crops freeze and die in hours. 
+                                <strong>How do we automatically detect these failures</strong> without triggering false alarms during normal daily weather changes?
+                            </p>
+                        </div>
+                        <div class="glass-panel" style="margin-bottom: 0; border-color: rgba(16, 185, 129, 0.25); background: rgba(16, 185, 129, 0.02); padding: 1.25rem;">
+                            <h3 style="color: var(--color-green); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; font-size: 1.05rem; font-weight: 700;">🟢 The Solution</h3>
+                            <p style="font-size: 0.85rem; line-height: 1.45; color: var(--color-text-muted);">
+                                We test a <strong>Paranoid Statistical model (EWMA)</strong> against a <strong>Smart AI model (Isolation Forest)</strong>. 
+                                The stats model reacts instantly to any change, while the AI uses time-of-day context to filter out false alarms (knowing heat is normal at noon but abnormal at midnight).
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="about-grid">
+                        <div class="about-card">
+                            <div class="about-card-icon">📊</div>
+                            <h3>The Greenhouse Dataset</h3>
+                            <p>We simulated <strong>30 days of greenhouse readings</strong> at 10-minute intervals (4,320 rows) covering temperature, humidity, light, and soil moisture.</p>
+                            <p>We injected <strong>7 climate emergencies</strong> (anomalies) representing equipment failures (heaters stuck on, ventilation broken, sensor glitches).</p>
+                        </div>
+                        
+                        <div class="about-card">
+                            <div class="about-card-icon">🧠</div>
+                            <h3>Isolation Forest (ML)</h3>
+                            <p><strong>What it is:</strong> A smart Machine Learning algorithm that spots anomalies by isolating them.</p>
+                            <p><strong>How it works:</strong> It builds random decision trees. Normal points are clustered together and take many splits to isolate. Anomalies are rare and weird, so they get isolated in very few splits!</p>
+                            <p><strong>Engineered Advantage:</strong> We added time-of-day features so it knows that 28°C is normal at 2 PM but abnormal at 2 AM.</p>
+                        </div>
+
+                        <div class="about-card">
+                            <div class="about-card-icon">📈</div>
+                            <h3>EWMA Chart (Stats)</h3>
+                            <p><strong>What it is:</strong> A traditional statistical chart that monitors deviations from the normal pattern.</p>
+                            <p><strong>How it works:</strong> It subtracts the normal daily template (diurnal profile) from actual readings to find residuals, then monitors if they move past <strong>3.2 standard deviations</strong>.</p>
+                            <p><strong>Tradeoff:</strong> It reacts instantly to changes but produces many false alarms during daily weather shifts.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="tradeoff-summary" style="margin-top: 2.5rem; background: rgba(255,255,255,0.02); border: 1px solid var(--border-glass); border-radius: 12px; padding: 1.5rem;">
+                        <h3 style="font-size: 1.25rem; margin-bottom: 1rem; color: #fff;">🏆 Algorithm Trade-Off Matrix</h3>
+                        <table class="anomaly-table">
+                            <thead>
+                                <tr>
+                                    <th>Performance Metric</th>
+                                    <th>Isolation Forest (ML)</th>
+                                    <th>EWMA Control Chart (Stats)</th>
+                                    <th>Real-World Explanation</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>False Positive Rate (FPR)</strong></td>
+                                    <td class="text-cyan" style="font-weight: 700;">2.54% (Very Low)</td>
+                                    <td class="text-magenta" style="font-weight: 700;">45.25% (High)</td>
+                                    <td>ML is smart and filters out false alarms. Stats get confused by natural climate fluctuations.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Detection Latency (Reaction Time)</strong></td>
+                                    <td>23.3 minutes (Slower)</td>
+                                    <td class="text-magenta" style="font-weight: 700;">5.7 minutes (Super Fast)</td>
+                                    <td>Stats sound the alarm at the very first sign of drift. ML waits a few intervals to be certain.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Ideal Use Case</strong></td>
+                                    <td class="text-cyan">Commercial greenfarming crop protection</td>
+                                    <td class="text-magenta">Fume leakage / fire safety systems</td>
+                                    <td>Use ML when false alarms cost money. Use Stats when speed is critical and false alarms are cheap.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>

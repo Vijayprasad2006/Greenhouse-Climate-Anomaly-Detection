@@ -1,0 +1,144 @@
+{
+    "isolation_forest": {
+        "metrics": {
+            "tp": 68,
+            "fp": 105,
+            "fn": 126,
+            "tn": 4021,
+            "tpr": 0.35051546391752575,
+            "fpr": 0.025448376151236064,
+            "precision": 0.3930635838150289,
+            "f1_score": 0.3705722070844687,
+            "avg_latency_mins": 23.333333333333332
+        },
+        "events": {
+            "1": {
+                "event_id": 1,
+                "type": "point_temp_spike",
+                "start_time": "2026-06-04 14:00:00",
+                "duration_mins": 20,
+                "detected": true,
+                "latency_mins": 0
+            },
+            "2": {
+                "event_id": 2,
+                "type": "contextual_temp_night",
+                "start_time": "2026-06-07 02:00:00",
+                "duration_mins": 40,
+                "detected": false,
+                "latency_mins": null
+            },
+            "3": {
+                "event_id": 3,
+                "type": "point_humid_drop",
+                "start_time": "2026-06-10 10:00:00",
+                "duration_mins": 10,
+                "detected": true,
+                "latency_mins": 0
+            },
+            "4": {
+                "event_id": 4,
+                "type": "collective_ventilation_failure",
+                "start_time": "2026-06-13 11:00:00",
+                "duration_mins": 720,
+                "detected": true,
+                "latency_mins": 60
+            },
+            "5": {
+                "event_id": 5,
+                "type": "contextual_soil_water",
+                "start_time": "2026-06-19 23:00:00",
+                "duration_mins": 60,
+                "detected": true,
+                "latency_mins": 20
+            },
+            "6": {
+                "event_id": 6,
+                "type": "collective_heating_failure",
+                "start_time": "2026-06-23 18:00:00",
+                "duration_mins": 1080,
+                "detected": true,
+                "latency_mins": 60
+            },
+            "7": {
+                "event_id": 7,
+                "type": "point_temp_spike_extreme",
+                "start_time": "2026-06-27 12:00:00",
+                "duration_mins": 10,
+                "detected": true,
+                "latency_mins": 0
+            }
+        }
+    },
+    "ewma_control_chart": {
+        "metrics": {
+            "tp": 179,
+            "fp": 1867,
+            "fn": 15,
+            "tn": 2259,
+            "tpr": 0.9226804123711341,
+            "fpr": 0.4524963645176927,
+            "precision": 0.08748778103616814,
+            "f1_score": 0.15982142857142861,
+            "avg_latency_mins": 5.714285714285714
+        },
+        "events": {
+            "1": {
+                "event_id": 1,
+                "type": "point_temp_spike",
+                "start_time": "2026-06-04 14:00:00",
+                "duration_mins": 20,
+                "detected": true,
+                "latency_mins": 10
+            },
+            "2": {
+                "event_id": 2,
+                "type": "contextual_temp_night",
+                "start_time": "2026-06-07 02:00:00",
+                "duration_mins": 40,
+                "detected": true,
+                "latency_mins": 30
+            },
+            "3": {
+                "event_id": 3,
+                "type": "point_humid_drop",
+                "start_time": "2026-06-10 10:00:00",
+                "duration_mins": 10,
+                "detected": true,
+                "latency_mins": 0
+            },
+            "4": {
+                "event_id": 4,
+                "type": "collective_ventilation_failure",
+                "start_time": "2026-06-13 11:00:00",
+                "duration_mins": 720,
+                "detected": true,
+                "latency_mins": 0
+            },
+            "5": {
+                "event_id": 5,
+                "type": "contextual_soil_water",
+                "start_time": "2026-06-19 23:00:00",
+                "duration_mins": 60,
+                "detected": true,
+                "latency_mins": 0
+            },
+            "6": {
+                "event_id": 6,
+                "type": "collective_heating_failure",
+                "start_time": "2026-06-23 18:00:00",
+                "duration_mins": 1080,
+                "detected": true,
+                "latency_mins": 0
+            },
+            "7": {
+                "event_id": 7,
+                "type": "point_temp_spike_extreme",
+                "start_time": "2026-06-27 12:00:00",
+                "duration_mins": 10,
+                "detected": true,
+                "latency_mins": 0
+            }
+        }
+    }
+}
