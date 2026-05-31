@@ -112,7 +112,7 @@ def run_evaluation(df, interval_mins=10):
     }
     
     # Save report
-    with open('data/metrics.json', 'w') as f:
+    with open('public/data/metrics.json', 'w') as f:
         json.dump(report, f, indent=4)
         
     print("Metrics evaluation complete!")

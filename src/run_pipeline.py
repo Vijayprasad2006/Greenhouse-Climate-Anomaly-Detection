@@ -10,13 +10,13 @@ def main():
     print("==================================================")
     
     # 1. Create Directories
-    os.makedirs('data', exist_ok=True)
+    os.makedirs('public/data', exist_ok=True)
     
     # 2. Generate Data
     print("\n[Step 1/4] Simulating Greenhouse IoT Time-Series...")
     df = generate_greenhouse_data(days=30, interval_mins=10, seed=42)
-    df.to_csv('data/greenhouse_iot.csv', index=False)
-    print(f"--> Saved raw dataset ({len(df)} rows) to 'data/greenhouse_iot.csv'")
+    df.to_csv('public/data/greenhouse_iot.csv', index=False)
+    print(f"--> Saved raw dataset ({len(df)} rows) to 'public/data/greenhouse_iot.csv'")
     
     # 3. Run Isolation Forest
     print("\n[Step 2/4] Fitting Isolation Forest (Unsupervised ML)...")
@@ -41,7 +41,7 @@ def main():
     df['humid_residual'] = df_ewma_details['humid_residual']
     
     # Save combined results
-    results_path = 'data/results.csv'
+    results_path = 'public/data/results.csv'
     df.to_csv(results_path, index=False)
     print(f"--> Saved predictions & control limits to '{results_path}'")
     

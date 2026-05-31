@@ -18,11 +18,11 @@ class DashboardHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
         if path in ['/styles.css', '/app.js']:
             return os.path.abspath(f'public{path}')
             
-        # Route nested /public or /data requests
-        if path.startswith('/data/') or path.startswith('/public/'):
-            # Strip leading slash and convert to local absolute path
-            cleaned_path = path.lstrip('/')
-            return os.path.abspath(cleaned_path)
+        # Route nested /data or /public requests
+        if path.startswith('/data/'):
+            return os.path.abspath(f'public{path}')
+        elif path.startswith('/public/'):
+            return os.path.abspath(path.lstrip('/'))
             
         # Fallback to standard request handler translation
         return super().translate_path(path)
@@ -39,7 +39,7 @@ def start_server():
     os.chdir(project_root)
     
     # Ensure dataset is generated before dashboard runs
-    if not os.path.exists('data/results.csv') or not os.path.exists('data/metrics.json'):
+    if not os.path.exists('public/data/results.csv') or not os.path.exists('public/data/metrics.json'):
         print("⚠️ Warning: Data files not found. Running ML pipeline first to generate them...")
         import subprocess
         subprocess.run([sys.executable, 'src/run_pipeline.py'])

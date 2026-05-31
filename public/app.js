@@ -85,11 +85,11 @@ function switchTab(tabId) {
 async function loadData() {
     try {
         // Fetch metrics JSON first (contains event descriptions)
-        const metricsRes = await fetch('/data/metrics.json');
+        const metricsRes = await fetch('data/metrics.json');
         originalMetrics = await metricsRes.json();
         
         // Fetch results CSV
-        const csvRes = await fetch('/data/results.csv');
+        const csvRes = await fetch('data/results.csv');
         const csvText = await csvRes.text();
         
         parseCSV(csvText);
